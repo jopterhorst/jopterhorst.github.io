@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tesla for Mac — signing in</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background: Canvas; color: CanvasText;
+  }
+  main { max-width: 26rem; padding: 2rem; text-align: center; }
+  h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; opacity: .8; }
+  a.button {
+    display: inline-block; margin-top: 1rem; padding: .6rem 1.2rem; border-radius: .6rem;
+    background: #3e6ae1; color: #fff; text-decoration: none; font-weight: 600;
+  }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Returning to Tesla for Mac…</h1>
+  <p id="text">You can close this tab once the app has opened.</p>
+  <a id="open" class="button" hidden>Open Tesla for Mac</a>
+</main>
+<script>
+  // Tesla redirects here (an https page is required). This page only hands the sign-in
+  // result to the app on this Mac; nothing is stored or sent anywhere else.
+  (function () {
+    var incoming = new URLSearchParams(window.location.search);
+    var outgoing = new URLSearchParams();
+    ["code", "state", "error", "error_description"].forEach(function (key) {
+      var value = incoming.get(key);
+      if (value) outgoing.set(key, value);
+    });
+
+    var title = document.getElementById("title");
+    var text = document.getElementById("text");
+    var open = document.getElementById("open");
+
+    if (!outgoing.has("code") && !outgoing.has("error")) {
+      title.textContent = "Nothing to do here";
+      text.textContent = "This page finishes signing in to Tesla for Mac. Start the sign-in from the app.";
+      return;
+    }
+
+    var target = "teslamac://oauth?" + outgoing.toString();
+    // Drop the one-time code from the address bar and history.
+    window.history.replaceState(null, "", window.location.pathname);
+    open.href = target;
+    open.hidden = false;
+    window.location.replace(target);
+  })();
+</script>
+</body>
+</html>
